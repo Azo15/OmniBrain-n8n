@@ -73,6 +73,21 @@ Tüm servisler **ücretsiz katmanlar** üzerinden çalışmaktadır:
 
 ---
 
+## 🗄️ Notion Veritabanı (Database) Şeması
+
+İş akışının veritabanına başarıyla kayıt yapabilmesi için Notion veritabanınızda aşağıdaki kolonların (Properties) tam olarak bu isimlerle tanımlanmış olması gerekir:
+
+| Özellik Adı (Property Name) | Özellik Türü (Property Type) | Açıklama |
+| :--- | :--- | :--- |
+| **Title** | `Title` (Başlık) | Notun/Görevin başlığı (AI tarafından otomatik üretilir) |
+| **Content** | `Text` / `Rich Text` (Metin) | Not içeriği, deşifre metni veya OCR detayları |
+| **Category** | `Select` (Seçim) | `Task`, `Idea`, `Technical` veya `General` değerlerini alır |
+
+> [!IMPORTANT]
+> Veritabanınızı oluşturduktan sonra Notion sayfasının sağ üstündeki `...` (üç nokta) -> `Connections` -> `Connect to` altından oluşturduğunuz entegrasyonu seçerek veritabanına erişim yetkisi verin.
+
+---
+
 ## 🚀 Başlangıç
 
 1. `omnibrain_workflow.json` dosyasını indirin.

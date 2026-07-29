@@ -1,5 +1,5 @@
 {
-  "name": "OmniBrain-n8n (v0.2)",
+  "name": "OmniBrain-n8n (Full Architecture)",
   "nodes": [
     {
       "parameters": {
@@ -62,6 +62,335 @@
     },
     {
       "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "file_id",
+              "value": "={{ $json.message.voice.file_id }}"
+            },
+            {
+              "name": "file_type",
+              "value": "voice"
+            }
+          ]
+        }
+      },
+      "id": "set-voice-info-node-id",
+      "name": "Set Voice File Info",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        550,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "file_id",
+              "value": "={{ $json.message.photo[$json.message.photo.length - 1].file_id }}"
+            },
+            {
+              "name": "file_type",
+              "value": "photo"
+            }
+          ]
+        }
+      },
+      "id": "set-photo-info-node-id",
+      "name": "Set Photo File Info",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        550,
+        190
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "file_id",
+              "value": "={{ $json.message.document.file_id }}"
+            },
+            {
+              "name": "file_type",
+              "value": "document"
+            }
+          ]
+        }
+      },
+      "id": "set-doc-info-node-id",
+      "name": "Set Doc File Info",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        550,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.telegram.org/bot8603419021:AAG9Ju1AoCtBCkKBnKopOYVWLBbqzuJxReU/getFile",
+        "sendQuery": true,
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "file_id",
+              "value": "={{ $json.file_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "telegram-getfile-node-id",
+      "name": "Telegram getFile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        750,
+        190
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/file/bot8603419021:AAG9Ju1AoCtBCkKBnKopOYVWLBbqzuJxReU/{{ $json.result.file_path }}",
+        "responseFormat": "file",
+        "options": {}
+      },
+      "id": "download-file-node-id",
+      "name": "Download File",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        920,
+        190
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "value1": "={{ $node[\"Telegram getFile\"].input.json.file_type }}",
+              "value2": "voice",
+              "operation": "equal"
+            },
+            {
+              "value1": "={{ $node[\"Telegram getFile\"].input.json.file_type }}",
+              "value2": "photo",
+              "operation": "equal"
+            },
+            {
+              "value1": "={{ $node[\"Telegram getFile\"].input.json.file_type }}",
+              "value2": "document",
+              "operation": "equal"
+            }
+          ]
+        }
+      },
+      "id": "switch-file-type-node-id",
+      "name": "Switch File Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        1090,
+        190
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "sendHeaders": true,
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "multipart-form-data",
+        "specifyBody": "multipart",
+        "multipartBodyFormParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "whisper-large-v3"
+            },
+            {
+              "parameterType": "formBinaryParameter",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "groq-whisper-node-id",
+      "name": "Groq Whisper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1270,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AQ.Ab8RN6KwUYVjmGg0pg_k3kJs8TVaPvfDkXNpe4B9ZHBHrr2UKg",
+        "sendBody": true,
+        "specifyBody": "json",
+        "requestBody": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Bu görseli analiz et. İçinde devre şeması, kod ekranı veya doküman varsa oku, açıkla ve teknik detaylarını çıkar. Eğer normal bir görselse ne olduğunu açıkla.\"\n        },\n        {\n          \"inlineData\": {\n            \"mimeType\": \"image/jpeg\",\n            \"data\": \"{{ $binary.data.toBase64() }}\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "gemini-vision-node-id",
+      "name": "Gemini Vision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1270,
+        190
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AQ.Ab8RN6KwUYVjmGg0pg_k3kJs8TVaPvfDkXNpe4B9ZHBHrr2UKg",
+        "sendBody": true,
+        "specifyBody": "json",
+        "requestBody": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Bu dokümanı analiz et, içindeki önemli bilgileri özetle ve teknik detayları çıkar.\"\n        },\n        {\n          \"inlineData\": {\n            \"mimeType\": \"{{ $binary.data.mimeType }}\",\n            \"data\": \"{{ $binary.data.toBase64() }}\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "gemini-doc-parser-node-id",
+      "name": "Gemini Doc Parser",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1270,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "query",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "name": "context",
+              "value": ""
+            },
+            {
+              "name": "source",
+              "value": "text"
+            }
+          ]
+        }
+      },
+      "id": "format-text-input-node-id",
+      "name": "Format Text Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        550,
+        410
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "query",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "name": "context",
+              "value": "Ses Kaydı Transkripti"
+            },
+            {
+              "name": "source",
+              "value": "voice"
+            }
+          ]
+        }
+      },
+      "id": "format-voice-input-node-id",
+      "name": "Format Voice Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        1470,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "query",
+              "value": "Görsel Analiz Raporu"
+            },
+            {
+              "name": "context",
+              "value": "={{ $json.candidates[0].content.parts[0].text }}"
+            },
+            {
+              "name": "source",
+              "value": "photo"
+            }
+          ]
+        }
+      },
+      "id": "format-photo-input-node-id",
+      "name": "Format Photo Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        1470,
+        190
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "query",
+              "value": "Doküman Analiz Raporu"
+            },
+            {
+              "name": "context",
+              "value": "={{ $json.candidates[0].content.parts[0].text }}"
+            },
+            {
+              "name": "source",
+              "value": "document"
+            }
+          ]
+        }
+      },
+      "id": "format-doc-input-node-id",
+      "name": "Format Doc Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        1470,
+        300
+      ]
+    },
+    {
+      "parameters": {
         "method": "POST",
         "url": "https://api.groq.com/openai/v1/chat/completions",
         "sendHeaders": true,
@@ -69,13 +398,13 @@
           "parameter": [
             {
               "name": "Authorization",
-              "value": "Bearer YOUR_GROQ_API_KEY"
+              "value": "Bearer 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"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "requestBody": "{\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Sen OmniBrain sisteminin zeki, yardımsever, teknik konularda uzman ve nazik Türkçe asistanısın.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.message.text }}\"\n    }\n  ]\n}",
+        "requestBody": "{\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Sen OmniBrain sisteminin ana beyin LLM modelisin. Görevin, Telegram'dan gelen ve ön-işlemeden geçmiş girdileri analiz etmektir. Yanıtını mutlaka şu JSON formatında dönmelisin: { \\\"response\\\": \\\"Kullanıcıya Telegram üzerinden gönderilecek Türkçe, anlaşılır, teknik olarak zengin ve nazik yanıt. Markdown formatında yazılabilir.\\\", \\\"save_to_db\\\": true veya false (Eğer girdi bir not, yapılacak iş/task, kod parçası, devre şeması, önemli fikir veya hatırlatma içeriyorsa true, aksi takdirde false yap), \\\"db_data\\\": { \\\"title\\\": \\\"Notun kısa başlığı (max 5-6 kelime)\\\", \\\"content\\\": \\\"Notun veya görevin detaylı açıklaması\\\", \\\"category\\\": \\\"Task (Görev) veya Idea (Fikir) veya Technical (Teknik) veya General (Genel)\\\" } }. Başka hiçbir şey yazma, sadece bu JSON nesnesini dön.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Girdi Kaynağı: {{ $json.source }}\\nBağlam: {{ $json.context }}\\nSorgu/İçerik: {{ $json.query }}\"\n    }\n  ],\n  \"response_format\": {\n    \"type\": \"json_object\"\n  }\n}",
         "options": {}
       },
       "id": "groq-llama-node-id",
@@ -83,9 +412,89 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4,
       "position": [
-        550,
-        480
+        1690,
+        240
       ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnce",
+        "jsCode": "const input = items[0].json;\nlet parsedContent = {};\ntry {\n  parsedContent = JSON.parse(input.choices[0].message.content);\n} catch (e) {\n  parsedContent = {\n    response: \"AI yanıtı işlenirken hata oluştu. Ham yanıt: \" + input.choices[0].message.content,\n    save_to_db: false,\n    db_data: { title: \"Hata\", content: input.choices[0].message.content, category: \"General\" }\n  };\n}\n\nconst telegramMessage = $node[\"Telegram Trigger\"].json.message;\nconst chatId = telegramMessage.chat.id;\nconst messageId = telegramMessage.message_id;\n\nreturn [{ \n  json: {\n    chat_id: chatId,\n    message_id: messageId,\n    response: parsedContent.response,\n    save_to_db: parsedContent.save_to_db,\n    db_data: parsedContent.db_data,\n    raw_ai: parsedContent\n  }\n}];"
+      },
+      "id": "parse-ai-response-node-id",
+      "name": "Parse AI Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1870,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.save_to_db }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "should-save-db-node-id",
+      "name": "Should Save to DB?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2050,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "YOUR_NOTION_DATABASE_ID",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Title",
+              "title": "={{ $json.db_data.title }}"
+            },
+            {
+              "key": "Content",
+              "richText": [
+                {
+                  "text": {
+                    "content": "={{ $json.db_data.content }}"
+                  }
+                }
+              ]
+            },
+            {
+              "key": "Category",
+              "select": "={{ $json.db_data.category }}"
+            }
+          ]
+        }
+      },
+      "id": "save-to-notion-node-id",
+      "name": "Save to Notion",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        140
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "notion-api-cred-id",
+          "name": "Notion API"
+        }
+      }
     },
     {
       "parameters": {
@@ -93,138 +502,26 @@
           "string": [
             {
               "name": "response",
-              "value": "={{ $json.choices[0].message.content }}"
+              "value": "={{ $node[\"Parse AI Response\"].json.response }}\\n\\n✅ *Notion'a Kaydedildi!*\\n📌 *Başlık:* {{ $node[\"Parse AI Response\"].json.db_data.title }}\\n🗂️ *Kategori:* {{ $node[\"Parse AI Response\"].json.db_data.category }}"
             },
             {
               "name": "chat_id",
-              "value": "={{ $node[\"Telegram Trigger\"].json.message.chat.id }}"
+              "value": "={{ $node[\"Parse AI Response\"].json.chat_id }}"
             },
             {
               "name": "message_id",
-              "value": "={{ $node[\"Telegram Trigger\"].json.message.message_id }}"
+              "value": "={{ $node[\"Parse AI Response\"].json.message_id }}"
             }
           ]
         }
       },
-      "id": "format-text-resp-node-id",
-      "name": "Format Text Response",
+      "id": "append-success-msg-node-id",
+      "name": "Append Success Message",
       "type": "n8n-nodes-base.set",
       "typeVersion": 1,
       "position": [
-        730,
-        480
-      ]
-    },
-    {
-      "parameters": {
-        "values": {
-          "string": [
-            {
-              "name": "response",
-              "value": "🎙️ *Ses kaydı algılandı.*\n\nBu özellik *v0.3* sürümünde aktif edilecektir. Şu an için sadece metin mesajlarına yanıt verebiliyorum."
-            },
-            {
-              "name": "chat_id",
-              "value": "={{ $node[\"Telegram Trigger\"].json.message.chat.id }}"
-            },
-            {
-              "name": "message_id",
-              "value": "={{ $node[\"Telegram Trigger\"].json.message.message_id }}"
-            }
-          ]
-        }
-      },
-      "id": "voice-placeholder-node-id",
-      "name": "Voice Placeholder",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 1,
-      "position": [
-        550,
-        100
-      ]
-    },
-    {
-      "parameters": {
-        "values": {
-          "string": [
-            {
-              "name": "response",
-              "value": "🖼️ *Görsel algılandı.*\n\nBu özellik *v0.4* sürümünde aktif edilecektir. Şu an için sadece metin mesajlarına yanıt verebiliyorum."
-            },
-            {
-              "name": "chat_id",
-              "value": "={{ $node[\"Telegram Trigger\"].json.message.chat.id }}"
-            },
-            {
-              "name": "message_id",
-              "value": "={{ $node[\"Telegram Trigger\"].json.message.message_id }}"
-            }
-          ]
-        }
-      },
-      "id": "photo-placeholder-node-id",
-      "name": "Photo Placeholder",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 1,
-      "position": [
-        550,
-        220
-      ]
-    },
-    {
-      "parameters": {
-        "values": {
-          "string": [
-            {
-              "name": "response",
-              "value": "📄 *Doküman algılandı.*\n\nBu özellik *v0.4* sürümünde aktif edilecektir. Şu an için sadece metin mesajlarına yanıt verebiliyorum."
-            },
-            {
-              "name": "chat_id",
-              "value": "={{ $node[\"Telegram Trigger\"].json.message.chat.id }}"
-            },
-            {
-              "name": "message_id",
-              "value": "={{ $node[\"Telegram Trigger\"].json.message.message_id }}"
-            }
-          ]
-        }
-      },
-      "id": "doc-placeholder-node-id",
-      "name": "Doc Placeholder",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 1,
-      "position": [
-        550,
-        340
-      ]
-    },
-    {
-      "parameters": {
-        "values": {
-          "string": [
-            {
-              "name": "response",
-              "value": "⚠️ Desteklenmeyen bir mesaj türü gönderdiniz. OmniBrain asistanı şu an için sadece ses kaydı, fotoğraf, doküman ve düz metin girdilerini desteklemektedir."
-            },
-            {
-              "name": "chat_id",
-              "value": "={{ $node[\"Telegram Trigger\"].json.message.chat.id }}"
-            },
-            {
-              "name": "message_id",
-              "value": "={{ $node[\"Telegram Trigger\"].json.message.message_id }}"
-            }
-          ]
-        }
-      },
-      "id": "fallback-handler-node-id",
-      "name": "Fallback Handler",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 1,
-      "position": [
-        550,
-        600
+        2430,
+        140
       ]
     },
     {
@@ -241,8 +538,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
       "position": [
-        950,
-        300
+        2650,
+        240
       ],
       "credentials": {
         "telegramBotApi": {
@@ -250,6 +547,34 @@
           "name": "Telegram Bot API"
         }
       }
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "chat_id",
+              "value": "={{ $node[\"Telegram Trigger\"].json.message.chat.id }}"
+            },
+            {
+              "name": "message_id",
+              "value": "={{ $node[\"Telegram Trigger\"].json.message.message_id }}"
+            },
+            {
+              "name": "response",
+              "value": "⚠️ Desteklenmeyen bir mesaj türü gönderdiniz. OmniBrain asistanı şu an için sadece ses kaydı, fotoğraf, doküman ve düz metin girdilerini desteklemektedir."
+            }
+          ]
+        }
+      },
+      "id": "fallback-handler-node-id",
+      "name": "Fallback Handler",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        550,
+        520
+      ]
     }
   ],
   "connections": {
@@ -268,28 +593,28 @@
       "main": [
         [
           {
-            "node": "Voice Placeholder",
+            "node": "Set Voice File Info",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Photo Placeholder",
+            "node": "Set Photo File Info",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Doc Placeholder",
+            "node": "Set Doc File Info",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Groq Llama 3.3",
+            "node": "Format Text Input",
             "type": "main",
             "index": 0
           }
@@ -303,19 +628,194 @@
         ]
       ]
     },
+    "Set Voice File Info": {
+      "main": [
+        [
+          {
+            "node": "Telegram getFile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Photo File Info": {
+      "main": [
+        [
+          {
+            "node": "Telegram getFile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Doc File Info": {
+      "main": [
+        [
+          {
+            "node": "Telegram getFile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram getFile": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Switch File Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch File Type": {
+      "main": [
+        [
+          {
+            "node": "Groq Whisper",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gemini Vision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gemini Doc Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Whisper": {
+      "main": [
+        [
+          {
+            "node": "Format Voice Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Vision": {
+      "main": [
+        [
+          {
+            "node": "Format Photo Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Doc Parser": {
+      "main": [
+        [
+          {
+            "node": "Format Doc Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Text Input": {
+      "main": [
+        [
+          {
+            "node": "Groq Llama 3.3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Voice Input": {
+      "main": [
+        [
+          {
+            "node": "Groq Llama 3.3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Photo Input": {
+      "main": [
+        [
+          {
+            "node": "Groq Llama 3.3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Doc Input": {
+      "main": [
+        [
+          {
+            "node": "Groq Llama 3.3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Groq Llama 3.3": {
       "main": [
         [
           {
-            "node": "Format Text Response",
+            "node": "Parse AI Response",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Text Response": {
+    "Parse AI Response": {
       "main": [
+        [
+          {
+            "node": "Should Save to DB?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Save to DB?": {
+      "main": [
+        [
+          {
+            "node": "Save to Notion",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [
           {
             "node": "Telegram Send Message",
@@ -325,29 +825,18 @@
         ]
       ]
     },
-    "Voice Placeholder": {
+    "Save to Notion": {
       "main": [
         [
           {
-            "node": "Telegram Send Message",
+            "node": "Append Success Message",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Photo Placeholder": {
-      "main": [
-        [
-          {
-            "node": "Telegram Send Message",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Doc Placeholder": {
+    "Append Success Message": {
       "main": [
         [
           {

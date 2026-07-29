@@ -25,32 +25,9 @@
     },
     {
       "parameters": {
-        "rules": {
-          "rules": [
-            {
-              "value2": "voice",
-              "operation": "equal"
-            },
-            {
-              "value2": "photo",
-              "operation": "equal"
-            },
-            {
-              "value2": "document",
-              "operation": "equal"
-            },
-            {
-              "value2": "text",
-              "operation": "equal"
-            },
-            {
-              "value2": "fallback",
-              "operation": "equal"
-            }
-          ]
-        },
-        "value1": "={{ $json.message?.voice ? 'voice' : ($json.message?.photo ? 'photo' : ($json.message?.document ? 'document' : ($json.message?.text ? 'text' : 'fallback'))) }}",
-        "fallbackOutput": 4
+        "mode": "expression",
+        "numberOutputs": 5,
+        "outputExpression": "={{ $json.message?.voice ? 0 : ($json.message?.photo ? 1 : ($json.message?.document ? 2 : ($json.message?.text ? 3 : 4))) }}"
       },
       "id": "switch-type-node-id",
       "name": "Switch Type",

@@ -27,7 +27,7 @@
       "parameters": {
         "mode": "expression",
         "numberOutputs": 5,
-        "outputExpression": "={{ $json.message?.voice ? 0 : ($json.message?.photo ? 1 : ($json.message?.document ? 2 : ($json.message?.text ? 3 : 4))) }}"
+        "output": "={{ $json.message && $json.message.voice ? 0 : ($json.message && $json.message.photo ? 1 : ($json.message && $json.message.document ? 2 : ($json.message && $json.message.text ? 3 : 4))) }}"
       },
       "id": "switch-type-node-id",
       "name": "Switch Type",

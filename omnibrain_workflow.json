@@ -28,27 +28,28 @@
         "rules": {
           "rules": [
             {
-              "value1": "={{ $json.message?.voice ? '1' : '0' }}",
-              "value2": "1",
+              "value2": "voice",
               "operation": "equal"
             },
             {
-              "value1": "={{ $json.message?.photo ? '1' : '0' }}",
-              "value2": "1",
+              "value2": "photo",
               "operation": "equal"
             },
             {
-              "value1": "={{ $json.message?.document ? '1' : '0' }}",
-              "value2": "1",
+              "value2": "document",
               "operation": "equal"
             },
             {
-              "value1": "={{ $json.message?.text ? '1' : '0' }}",
-              "value2": "1",
+              "value2": "text",
+              "operation": "equal"
+            },
+            {
+              "value2": "fallback",
               "operation": "equal"
             }
           ]
         },
+        "value1": "={{ $json.message?.voice ? 'voice' : ($json.message?.photo ? 'photo' : ($json.message?.document ? 'document' : ($json.message?.text ? 'text' : 'fallback'))) }}",
         "fallbackOutput": 4
       },
       "id": "switch-type-node-id",

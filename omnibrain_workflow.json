@@ -28,23 +28,23 @@
         "rules": {
           "rules": [
             {
-              "value1": "={{ !!$json.message.voice }}",
-              "value2": "true",
+              "value1": "={{ $json.message?.voice ? '1' : '0' }}",
+              "value2": "1",
               "operation": "equal"
             },
             {
-              "value1": "={{ !!$json.message.photo }}",
-              "value2": "true",
+              "value1": "={{ $json.message?.photo ? '1' : '0' }}",
+              "value2": "1",
               "operation": "equal"
             },
             {
-              "value1": "={{ !!$json.message.document }}",
-              "value2": "true",
+              "value1": "={{ $json.message?.document ? '1' : '0' }}",
+              "value2": "1",
               "operation": "equal"
             },
             {
-              "value1": "={{ !!$json.message.text }}",
-              "value2": "true",
+              "value1": "={{ $json.message?.text ? '1' : '0' }}",
+              "value2": "1",
               "operation": "equal"
             }
           ]
@@ -75,7 +75,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "requestBody": "{\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Sen OmniBrain sisteminin zeki, yardımsever, teknik konularda uzman ve nazik Türkçe asistanısın.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"={{ $node[\\\"Telegram Trigger\\\"].json.message.text }}\"\n    }\n  ]\n}",
+        "requestBody": "{\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Sen OmniBrain sisteminin zeki, yardımsever, teknik konularda uzman ve nazik Türkçe asistanısın.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.message.text }}\"\n    }\n  ]\n}",
         "options": {}
       },
       "id": "groq-llama-node-id",

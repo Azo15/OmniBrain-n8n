@@ -1,0 +1,17 @@
+# Credentials and Environment files
+.env
+*.env
+credentials.json
+keys.txt
+secrets/
+*.private
+
+# n8n backups or local files
+n8n_backup/
+*.log
+node_modules/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini

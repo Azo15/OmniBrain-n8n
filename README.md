@@ -76,7 +76,7 @@ All services run on **free tier** structures:
 1. **Telegram Bot Token:** Obtained via [@BotFather](https://t.me/BotFather).
 2. **Groq API Key:** Obtained via [Groq Console](https://console.groq.com/). Used for transcription (`whisper-large-v3`) and analysis (`llama-3.3-70b-versatile`).
 3. **Gemini API Key:** Obtained via [Google AI Studio](https://aistudio.google.com/). Used for vision and document parsing (`gemini-flash-latest`).
-4. **Notion Integration:** API Key and Database ID (`3accb08efa2280d88ee0f32d302505f6`) created via [Notion Integrations](https://www.notion.so/my-integrations).
+4. **Notion Integration:** API Key and Database ID (`YOUR_NOTION_DATABASE_ID`) created via [Notion Integrations](https://www.notion.so/my-integrations).
 
 ### ⚙️ n8n Credentials Configuration
 
@@ -171,7 +171,7 @@ Tüm servisler **ücretsiz katmanlar** üzerinden çalışmaktadır:
 1. **Telegram Bot Token:** [@BotFather](https://t.me/BotFather) aracılığıyla oluşturulan botun token'ıdır.
 2. **Groq API Key:** [Groq Console](https://console.groq.com/) üzerinden alınır. Hızlı ses deşifresi (`whisper-large-v3`) ve ana mantık analizi (`llama-3.3-70b-versatile`) için kullanılır.
 3. **Gemini API Key:** [Google AI Studio](https://aistudio.google.com/) üzerinden alınır. Görsel/OCR ve döküman analizi (`gemini-flash-latest`) için kullanılır.
-4. **Notion Entegrasyonu:** [Notion Integrations](https://www.notion.so/my-integrations) üzerinden oluşturulan API Key ve ilgili veritabanı ID'si (`3accb08efa2280d88ee0f32d302505f6`).
+4. **Notion Entegrasyonu:** [Notion Integrations](https://www.notion.so/my-integrations) üzerinden oluşturulan API Key ve ilgili veritabanı ID'si (`YOUR_NOTION_DATABASE_ID`).
 
 ### ⚙️ n8n Üzerinde Tanımlanması Gereken Kimlik Bilgileri (Credentials)
 

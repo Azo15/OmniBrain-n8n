@@ -112,7 +112,7 @@
     },
     {
       "parameters": {
-        "url": "https://api.telegram.org/botREDACTED_TELEGRAM_TOKEN/getFile",
+        "url": "https://api.telegram.org/botYOUR_TELEGRAM_BOT_TOKEN/getFile",
         "sendQuery": true,
         "queryParametersUi": {
           "parameter": [
@@ -135,7 +135,7 @@
     },
     {
       "parameters": {
-        "url": "=https://api.telegram.org/file/botREDACTED_TELEGRAM_TOKEN/{{ $json.result.file_path }}",
+        "url": "=https://api.telegram.org/file/botYOUR_TELEGRAM_BOT_TOKEN/{{ $json.result.file_path }}",
         "responseFormat": "file",
         "options": {}
       },
@@ -188,7 +188,7 @@
           "parameter": [
             {
               "name": "Authorization",
-              "value": "Bearer REDACTED_GROQ_KEY"
+              "value": "Bearer YOUR_GROQ_API_KEY"
             }
           ]
         },
@@ -222,7 +222,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AQ.Ab8RN6KwUYVjmGg0pg_k3kJs8TVaPvfDkXNpe4B9ZHBHrr2UKg",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=YOUR_GEMINI_API_KEY",
         "sendBody": true,
         "specifyBody": "json",
         "requestBody": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Bu görseli analiz et. İçinde devre şeması, kod ekranı veya doküman varsa oku, açıkla ve teknik detaylarını çıkar. Eğer normal bir görselse ne olduğunu açıkla.\"\n        },\n        {\n          \"inlineData\": {\n            \"mimeType\": \"image/jpeg\",\n            \"data\": \"{{ $binary.data.toBase64() }}\"\n          }\n        }\n      ]\n    }\n  ]\n}",
@@ -240,7 +240,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AQ.Ab8RN6KwUYVjmGg0pg_k3kJs8TVaPvfDkXNpe4B9ZHBHrr2UKg",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=YOUR_GEMINI_API_KEY",
         "sendBody": true,
         "specifyBody": "json",
         "requestBody": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Bu dokümanı analiz et, içindeki önemli bilgileri özetle ve teknik detayları çıkar.\"\n        },\n        {\n          \"inlineData\": {\n            \"mimeType\": \"{{ $binary.data.mimeType }}\",\n            \"data\": \"{{ $binary.data.toBase64() }}\"\n          }\n        }\n      ]\n    }\n  ]\n}",
@@ -376,7 +376,7 @@
           "parameter": [
             {
               "name": "Authorization",
-              "value": "Bearer REDACTED_GROQ_KEY"
+              "value": "Bearer YOUR_GROQ_API_KEY"
             }
           ]
         },
